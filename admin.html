@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Login</title>
+</head>
+
+<body style="text-align:center; padding:50px; font-family:sans-serif;">
+
+<h2>Admin Login</h2>
+
+<input type="text" id="user" placeholder="Username" style="padding:10px; width:200px;"><br><br>
+<input type="password" id="pass" placeholder="Password" style="padding:10px; width:200px;"><br><br>
+
+<button onclick="login()" style="padding:10px 20px;">Login</button>
+
+<script>
+function login(){
+  let u = document.getElementById("user").value;
+  let p = document.getElementById("pass").value;
+
+  // 🔐 Your username & password
+  let username = "krishna";
+  let password = "secure123";
+
+  if(u === username && p === password){
+
+    // ✅ Save login session
+    localStorage.setItem("adminLoggedIn", "true");
+
+    // go to dashboard
+    window.location.href = "dashboard.html";
+
+  } else {
+    alert("Wrong username or password");
+  }
+}
+</script>
+
+</body>
+</html>

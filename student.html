@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Login</title>
+</head>
+
+<body style="text-align:center; padding:50px; font-family:sans-serif;">
+
+<h2>Student Login</h2>
+
+<input type="text" id="name" placeholder="Enter Name"><br><br>
+<input type="text" id="phone" placeholder="Enter Mobile"><br><br>
+
+<button onclick="loginStudent()">Login</button>
+
+<div id="result" style="margin-top:30px;"></div>
+
+<script>
+
+// 🎓 CERTIFICATE FUNCTION
+function generateCertificate(name, course){
+
+  let content = `
+  <html>
+  <body style="font-family:sans-serif; text-align:center; padding:50px;">
+
+    <h1 style="color:#38bdf8;">Certificate of Completion</h1>
+
+    <p>This is to certify that</p>
+    <h2>${decodeURIComponent(name)}</h2>
+
+    <p>has successfully completed the course</p>
+    <h3>${course}</h3>
+
+    <br><br>
+    <p>🇫🇷 French Class</p>
+
+    <script>
+      window.print();
+    <\/script>
+
+  </body>
+  </html>
+  `;
+
+  let win = window.open("");
+  win.document.write(content);
+  win.document.close();
+}
+
+
+// 🔐 LOGIN FUNCTION
+async function loginStudent(){
+
+  let name = document.getElementById("name").value.toLowerCase();
+  let phone = document.getElementById("phone").value;
+
+  let res = await fetch("https://script.google.com/macros/s/AKfycbw6qgrGq23ofq2SCEd6wM_nDpLuddyJCM483X-g6XnKBWSXFI-Ils8TbS9e-Y9Y6TLi/exec");
+  let data = await res.json();
+
+  let found = false;
+  let html = "";
+
+  data.slice(1).forEach(row => {
+
+    if(row[0].toLowerCase().includes(name) && row[2] === phone){
+
+      found = true;
+
+      html += `
+        <div style="border:1px solid #ccc; padding:20px; border-radius:10px;">
+          <h3>Welcome ${row[0]}</h3>
+
+          <p><b>Course:</b> ${row[3]}</p>
+          <p><b>Amount:</b> ₹${row[4]}</p>
+          <p><b>Status:</b> ${row[5]}</p>
+          <p><b>Receipt No:</b> ${row[8]}</p>
+          <p><b>Date:</b> ${row[7]}</p>
+
+         <${row[5] === "Paid" ? `
+<button onclick="generateCertificate('${encodeURIComponent(row[0])}','${row[3]}')">
+  🎓 Download Certificate
+</button>
+` : `<p style="color:red;">Certificate available after payment</p>`}
+
+          ${row[5] === "Paid" ? `
+<button onclick="generateID('${encodeURIComponent(row[0])}','${row[3]}','${row[8]}')">
+  🪪 Generate ID Card
+</button>
+` : ""}
+        </div>
+      `;
+    }
+
+  });
+
+  if(!found){
+    html = "<p style='color:red;'>No record found</p>";
+  }
+
+  document.getElementById("result").innerHTML = html;
+}
+
+
+// 🪪 ID CARD FUNCTION
+function generateID(name, course, receipt){
+
+  let studentData = `Name: ${name}, Course: ${course}, Receipt: ${receipt}`;
+
+  let content = `
+  <html>
+  <body style="font-family:sans-serif; display:flex; justify-content:center; align-items:center; height:100vh;">
+
+    <div style="
+      width:300px;
+      padding:20px;
+      border-radius:15px;
+      background:#1e293b;
+      color:white;
+      text-align:center;
+    ">
+
+      <h3 style="color:#38bdf8;">🇫🇷 French Class</h3>
+
+      <img src="https://via.placeholder.com/100" style="border-radius:50%; margin:10px;">
+
+     <p><b>${decodeURIComponent(name)}</b></p>
+      <p>${course}</p>
+      <p>ID: ${receipt}</p>
+
+      <canvas id="qr"></canvas>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"><\/script>
+    <script>
+      QRCode.toCanvas(document.getElementById('qr'), "${studentData}");
+    <\/script>
+
+  </body>
+  </html>
+  `;
+
+  let win = window.open("");
+  win.document.write(content);
+  win.document.close();
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+</head>
+
+<body style="font-family:sans-serif; padding:20px;">
+
+<h2>📊 Student Dashboard</h2>
+
+<div style="margin-bottom:10px;">
+
+  <button onclick="loadData()">Refresh Data</button>
+  <button onclick="logout()">Logout</button>
+
+  <br><br>
+
+  <input type="text" id="search" placeholder="Search student name"
+  style="padding:10px; margin:5px; width:200px;">
+
+  <input type="date" id="dateFilter"
+  style="padding:10px; margin:5px;">
+
+  <br>
+
+  <button onclick="searchStudent()">Search</button>
+  <button onclick="filterData()">Filter</button>
+  <button onclick="loadData()">Reset</button>
+  <button onclick="downloadCSV()">Download Excel</button>
+
+</div>
+
+<div id="data"></div>
+
+<script>
+// 🔐 Check login
+if(localStorage.getItem("adminLoggedIn") !== "true"){
+  window.location.href = "admin.html";
+}
+
+async function loadData(){
+  let res = await fetch("https://script.google.com/macros/s/AKfycbw6qgrGq23ofq2SCEd6wM_nDpLuddyJCM483X-g6XnKBWSXFI-Ils8TbS9e-Y9Y6TLi/exec");
+  let data = await res.json();
+
+  let html = "";
+
+  data.slice(1).forEach(row => {
+
+    let statusColor = row[5] === "Paid" ? "green" : "red";
+
+    html += `
+  <div style="border:1px solid #ccc; margin:10px; padding:15px; border-radius:10px;">
+    
+    <p><b>Name:</b> ${row[0]}</p>
+    <p><b>Email:</b> ${row[1]}</p>
+    <p><b>Phone:</b> ${row[2]}</p>
+    <p><b>Course:</b> ${row[3]}</p>
+    <p><b>Amount:</b> ₹${row[4]}</p>
+    <p><b>Receipt No:</b> ${row[8]}</p> 
+
+    <p><b>Status:</b> 
+      <span style="color:${statusColor}; font-weight:bold;">
+        ${row[5]}
+      </span>
+    </p>
+
+    <p><b>Note:</b> ${row[6]}</p>
+    <p><b>Date:</b> ${row[7]}</p>
+
+    <!-- ✅ ADD BUTTONS HERE -->
+    <button onclick="markPaid('${row[2]}')">Mark Paid</button>
+    <button onclick="generateReceipt('${row[0]}','${row[4]}','${row[7]}','${row[5]}','${row[8]}')">
+      Receipt
+    </button>
+    <button onclick="deleteStudent('${row[2]}')">Delete</button>
+
+  </div>
+`;
+  });
+
+  document.getElementById("data").innerHTML = html;
+}
+
+// 🔍 SEARCH FUNCTION
+async function searchStudent(){
+  let input = document.getElementById("search").value.toLowerCase();
+
+  let res = await fetch("https://script.google.com/macros/s/AKfycbw6qgrGq23ofq2SCEd6wM_nDpLuddyJCM483X-g6XnKBWSXFI-Ils8TbS9e-Y9Y6TLi/exec");
+  let data = await res.json();
+
+  let html = "";
+
+  data.slice(1).forEach(row => {
+    if(row[0].toLowerCase().includes(input)){
+
+      let statusColor = row[5] === "Paid" ? "green" : "red";
+
+      html += `
+        <div style="border:1px solid #ccc; margin:10px; padding:15px; border-radius:10px;">
+          
+          <p><b>Name:</b> ${row[0]}</p>
+          <p><b>Status:</b> 
+            <span style="color:${statusColor}; font-weight:bold;">
+              ${row[5]}
+            </span>
+          </p>
+
+          <p><b>Amount:</b> ₹${row[4]}</p>
+        </div>
+      `;
+    }
+  });
+
+  document.getElementById("data").innerHTML = html;
+}
+
+
+// ✅ MARK AS PAID
+async function markPaid(phone){
+
+  await fetch("https://script.google.com/macros/s/AKfycbw6qgrGq23ofq2SCEd6wM_nDpLuddyJCM483X-g6XnKBWSXFI-Ils8TbS9e-Y9Y6TLi/exec", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "markPaid",
+      phone: phone
+    })
+  });
+
+  alert("Updated to Paid");
+  loadData();
+}
+// 🗑 DELETE
+async function deleteStudent(phone){
+  if(confirm("Delete this student?")){
+    await fetch("YOUR_GOOGLE_SCRIPT_URL", {
+      method: "DELETE",
+      body: JSON.stringify({ phone })
+    });
+
+    alert("Deleted");
+    loadData();
+  }
+}
+function downloadCSV(){
+  let rows = document.querySelectorAll("#data div");
+  let csv = "Name,Amount,Status\n";
+
+  rows.forEach(row => {
+    let text = row.innerText.split("\n");
+    csv += `${text[0].replace("Name: ","")},${text[1].replace("Amount: ₹","")},${text[2].replace("Status: ","")}\n`;
+  });
+
+  let blob = new Blob([csv], { type: "text/csv" });
+  let url = URL.createObjectURL(blob);
+
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = "students.csv";
+  a.click();
+}
+async function filterData(){
+  let nameInput = document.getElementById("search").value.toLowerCase();
+  let dateInput = document.getElementById("dateFilter").value;
+
+  let res = await fetch("https://script.google.com/macros/s/AKfycbw6qgrGq23ofq2SCEd6wM_nDpLuddyJCM483X-g6XnKBWSXFI-Ils8TbS9e-Y9Y6TLi/exec");
+  let data = await res.json();
+
+  let html = "";
+
+  data.slice(1).forEach(row => {
+
+    let name = row[0].toLowerCase();
+    let date = new Date(row[7]).toISOString().split("T")[0];
+
+    // ✅ Match conditions
+    let nameMatch = name.includes(nameInput);
+    let dateMatch = dateInput ? date === dateInput : true;
+
+    if(nameMatch && dateMatch){
+
+      let statusColor = row[5] === "Paid" ? "green" : "red";
+
+      html += `
+      <div style="border:1px solid #ccc; margin:10px; padding:15px; border-radius:10px;">
+        
+        <p><b>Name:</b> ${row[0]}</p>
+        <p><b>Amount:</b> ₹${row[4]}</p>
+
+        <p><b>Status:</b> 
+          <span style="color:${statusColor}; font-weight:bold;">
+            ${row[5]}
+          </span>
+        </p>
+
+        <p><b>Date:</b> ${row[7]}</p>
+
+      </div>
+      `;
+    }
+  });
+
+  document.getElementById("data").innerHTML = html;
+}
+function generateReceipt(name, amount, date, status, receiptNo){
+
+  let content = `
+    <html>
+    <body style="font-family:sans-serif; padding:30px;">
+
+      <div style="border:2px solid black; padding:20px; border-radius:10px;">
+        
+        <h2 style="text-align:center; color:#38bdf8;">🇫🇷 French Class</h2>
+        <hr>
+
+        <p><b>Receipt No:</b> ${receiptNo}</p>
+        <p><b>Name:</b> ${name}</p>
+        <p><b>Amount Paid:</b> ₹${amount}</p>
+        <p><b>Status:</b> ${status}</p>
+        <p><b>Date:</b> ${date}</p>
+
+        <br>
+        <p style="text-align:center;">Thank you!</p>
+
+      </div>
+
+      <script>
+        window.print();
+      <\/script>
+
+    </body>
+    </html>
+  `;
+
+  let win = window.open("", "", "width=600,height=600");
+  win.document.write(content);
+  win.document.close();
+}
+
+function logout(){
+  localStorage.removeItem("adminLoggedIn");
+  window.location.href = "admin.html";
+}
+loadData();
+</script>
+
+</body>
+</html>

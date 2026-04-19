@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Classes</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+ .form-box {
+  max-width: 400px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-box input,
+.form-box select,
+.form-box textarea {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+}
+
+.form-box textarea {
+  height: 80px;
+  resize: none;
+}
+
+body {
+  background: #0f172a;
+  color: white;
+  scroll-behavior: smooth;
+}
+
+/* NAVBAR */
+nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 30px;
+  background: rgba(0,0,0,0.6);
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+}
+
+nav a {
+  color: white;
+  margin-left: 20px;
+  text-decoration: none;
+}
+nav {
+  flex-wrap: wrap;
+}
+
+nav div {
+  margin-top: 10px;
+}
+
+/* HERO */
+.hero {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  animation: fadeIn 2s ease;
+}
+
+.btn {
+  padding: 12px 25px;
+  background: #38bdf8;
+  border-radius: 25px;
+  margin-top: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  transform: scale(1.1);
+}
+
+/* SECTIONS */
+section {
+  padding: 80px 20px;
+  text-align: center;
+}
+
+/* COURSES */
+.card {
+  background: #1e293b;
+  padding: 20px;
+  margin: 10px;
+  border-radius: 15px;
+  display: inline-block;
+  width: 260px;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-10px);
+}
+
+/* GALLERY */
+.gallery img {
+  width: 250px;
+  margin: 10px;
+  border-radius: 10px;
+  transition: 0.4s;
+}
+
+.gallery img:hover {
+  transform: scale(1.1);
+}
+
+/* CONTACT */
+.contact-box {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  display: inline-block;
+  text-align: left;
+  max-width: 400px;
+}
+
+/* WHATSAPP BUTTON */
+.whatsapp {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #25D366;
+  padding: 15px;
+  border-radius: 50%;
+  font-size: 24px;
+  text-decoration: none;
+  color: white;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+.whatsapp:hover {
+  transform: scale(1.1);
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+/* MOBILE */
+@media(max-width: 768px){
+  .hero h1 {font-size: 2rem;}
+  .gallery img {width: 90%;}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <h2>🇫🇷 French Class</h2>
+  <div>
+    <a href="#home">Home</a>
+    <a href="#courses">Courses</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+    <a href="student.html">Student Login</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <h1>Learn French Easily 🇫🇷</h1>
+  <p>Start speaking French with expert guidance</p>
+  <div class="btn">Join Now</div>
+</div>
+
+<!-- COURSES -->
+<section id="courses">
+  <h2>Our Courses</h2>
+
+  <div class="card">
+    <h3>Beginner</h3>
+    <p>Basic grammar & vocabulary</p>
+  </div>
+
+  <div class="card">
+    <h3>Intermediate</h3>
+    <p>Speaking & listening skills</p>
+  </div>
+
+  <div class="card">
+    <h3>Advanced</h3>
+    <p>Fluent communication</p>
+  </div>
+</section>
+
+<section id="admission">
+  <h2>Student Admission Form</h2>
+
+  <form class="form-box" onsubmit="sendToWhatsApp(event)">
+    
+    <input type="text" id="name" placeholder="Full Name" required>
+    
+    <input type="email" id="email" placeholder="Email Address" required>
+    
+    <input type="tel" id="phone" placeholder="Mobile Number" required oninput="formatPhone(this)">
+    
+    <select id="course" required>
+      <option value="">Select Course</option>
+      <option>Beginner</option>
+      <option>Intermediate</option>
+      <option>Advanced</option>
+    </select>
+
+    <input type="file" id="photo" accept="image/*" required>
+
+    <textarea id="message" placeholder="Your Message"></textarea>
+
+    <button type="submit" class="btn">Submit & WhatsApp</button>
+  </form>
+
+  <!-- ADD THIS (important fix) -->
+  <p id="successMsg" style="display:none;color:lightgreen;margin-top:10px;">
+    Form submitted successfully!
+  </p>
+</section>
+<section id="payment">
+  <h2>Pay Fees 💳</h2>
+
+  <div style="max-width:400px;margin:auto;background:#1e293b;padding:25px;border-radius:20px;box-shadow:0 0 20px rgba(0,0,0,0.4);">
+    
+    <form class="form-box" onsubmit="payNow(event)">
+      
+      <input type="text" id="pname" placeholder="Student Name" required>
+      <input type="email" id="pemail" placeholder="Email" required>
+
+<input type="tel" id="pphone" placeholder="Mobile Number" required>
+
+<select id="pcourse" required>
+  <option value="">Select Course</option>
+  <option>Beginner</option>
+  <option>Intermediate</option>
+  <option>Advanced</option>
+</select>
+      <input type="number" id="amount" placeholder="Enter Amount ₹" required>
+      
+      <textarea id="note" placeholder="Payment Note"></textarea>
+
+      <button type="submit" class="btn" style="width:100%;">Pay via UPI</button>
+    </form>
+
+    <p style="text-align:center;margin-top:15px;">OR</p>
+
+    <!-- QR CODE -->
+    <div style="text-align:center;">
+      <img src="YOUR_QR_IMAGE_LINK" width="180" style="border-radius:10px;">
+      <p style="font-size:12px;color:gray;">Scan & Pay using any UPI app</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <h2>Our Classes</h2>
+  <div class="gallery">
+    <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f">
+    <img src="https://images.unsplash.com/photo-1584697964358-3e14ca57658b">
+    <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b">
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2>Contact Us</h2>
+
+  <div class="contact-box">
+    <p><strong>📍 Address:</strong><br>
+    Pinto Colony, Near Indira Gandhi Statue,<br>
+    Narayan Bapu Nagar, Near Business Icon Complex,<br>
+    Old Saikheda Road, Jail Road,<br>
+    Nashik Road, Nashik - 422101</p>
+
+    <p><strong>📞 Mobile:</strong> 9975285581</p>
+    <p><strong>📧 Email:</strong> krishnakharote2008@gmail.com</p>
+  </div>
+
+ <!-- GOOGLE MAP -->
+<div style="margin-top:30px;">
+  <iframe 
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d234.35950901338578!2d73.83734095913371!3d19.976923180636994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bddeaa6dd21fd3b%3A0xc6e25019d1dfc681!2sGovind%20Apartment!5e0!3m2!1sen!2sin!4v1776513754029!5m2!1sen!2sin"
+    width="100%" 
+    height="300" 
+    style="border:0; border-radius:15px;" 
+    allowfullscreen="" 
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+</div>
+
+<!-- GET DIRECTIONS BUTTON -->
+<div style="margin-top:15px;">
+ <a href="https://www.google.com/maps/dir/?api=1&destination=19.976923,73.837340" 
+   target="_blank" 
+   style="display:inline-block; padding:12px 25px; background:#38bdf8; color:black; border-radius:25px; text-decoration:none; margin-top:15px;">
+   Get Directions 📍
+</a>
+</div>
+
+</section>
+
+<!-- WHATSAPP BUTTON -->
+<a class="whatsapp" href="https://wa.me/919975285581" target="_blank">💬</a>
+
+<script>
+function sendToWhatsApp(e){
+  e.preventDefault();
+
+  let name = document.getElementById("name").value;
+  let email = document.getElementById("email").value;
+  let phone = document.getElementById("phone").value;
+  let course = document.getElementById("course").value;
+  let message = document.getElementById("message").value;
+  let photo = document.getElementById("photo").files[0];
+
+  let photoName = photo ? photo.name : "No photo";
+let phone = document.getElementById("phone").value;
+
+// ✅ VALIDATION
+if(phone.length !== 10){
+  alert("❌ Enter valid 10-digit mobile number");
+  return;
+}
+ let text =
+`New Admission Request:
+
+Name: ${name}
+Phone: ${phone}
+Email: ${email}
+Course: ${course}
+Message: ${message}`;
+
+let url = "https://wa.me/919975285581?text=" + encodeURIComponent(text);
+
+  window.open(url, "_blank");
+
+  // show success message
+  document.getElementById("successMsg").style.display = "block";
+
+  // ✅ reset form after submit
+  document.querySelector(".form-box").reset();
+}
+</script>
+
+<script>
+async function payNow(e){
+  e.preventDefault();
+
+  let name = document.getElementById("pname").value;
+  let email = document.getElementById("pemail").value;
+  let phone = document.getElementById("pphone").value;
+  let course = document.getElementById("pcourse").value;
+  let amount = document.getElementById("amount").value;
+  let note = document.getElementById("note").value;
+
+  await fetch("YOUR_GOOGLE_SCRIPT_URL", {
+  method: "POST",
+  body: JSON.stringify({
+    name,
+    email,
+    phone,
+    course,
+    amount,
+    status: "Paid",
+    note
+  })
+});
+
+  let upi = `upi://pay?pa=YOUR_UPI_ID&pn=French Class&am=${amount}&cu=INR&tn=${note}`;
+
+  window.location.href = 
+  "success.html?name=" + name + 
+  "&amount=" + amount + 
+  "&phone=" + phone;
+}
+
+function formatPhone(input){
+  let value = input.value.replace(/\D/g, ""); // remove non-numbers
+
+  if(value.length > 10){
+    value = value.slice(0,10);
+  }
+
+  input.value = value;
+}
+
+</script>
+
+</body>
+</html>
